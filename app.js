@@ -116,16 +116,21 @@ function printReport(payer){
  window.print();
 }
 $('pdfBuyer').onclick=()=>printReport('buyer');$('pdfSeller').onclick=()=>printReport('seller');
+let customAgencyCommission=null;
+
 function updateAgencyIncome(){
  const dialog=$('agencyIncomeDialog');
  if(!dialog.open)return;
  const agency=result?.lines.find(line=>line.id==='agency');
- const commission=agency && agency.payer!=='none' ? agency.total : 0;
+ const dealCommission=agency && agency.payer!=='none' ? agency.total : 0;
+ const commission=customAgencyCommission ?? dealCommission;
  const withBroker=dialog.querySelector('input[name="agencyPartner"]:checked').value==='broker';
  const share=Number(dialog.querySelector('input[name="deposit"]:checked').value);
  const base=commission/(withBroker?2:1);
  const income=base*share/100;
- $('agencyCommission').textContent=currency(commission,'USD',2);
+ const commissionButton=$('agencyCommission');
+ commissionButton.textContent=currency(commission,'USD',2);
+ commissionButton.setAttribute('aria-label','Змінити комісію агенції: '+commissionButton.textContent);
  $('agencyIncomeBase').textContent=currency(base,'USD',2)+(withBroker?' (50%)':'');
  $('agencyIncomeShare').textContent=fmt(share)+'%';
  const showHryvnia=$('agencyIncomeCurrency').getAttribute('aria-pressed')==='true';
@@ -141,6 +146,50 @@ $('openAgencyIncome').onclick=()=>{
  updateAgencyIncome();
 };
 $('agencyIncomeDialog').addEventListener('change',updateAgencyIncome);
+
+const agencyCommissionButton=$('agencyCommission');
+const agencyCommissionInput=$('agencyCommissionInput');
+agencyCommissionButton.onclick=()=>{
+ const current=agencyCommissionButton.textContent.replace(/\s*\$$/,'');
+ agencyCommissionInput.value=customAgencyCommission===null?current:fmt(customAgencyCommission);
+ agencyCommissionInput.placeholder='З угоди';
+ agencyCommissionInput.removeAttribute('aria-invalid');
+ agencyCommissionButton.hidden=true;
+ agencyCommissionInput.hidden=false;
+ agencyCommissionInput.select();
+};
+
+function endAgencyCommissionEdit(restoreFocus){
+ agencyCommissionInput.hidden=true;
+ agencyCommissionButton.hidden=false;
+ if(restoreFocus)agencyCommissionButton.focus();
+}
+
+function commitAgencyCommission(){
+ if(agencyCommissionInput.hidden)return true;
+ const value=agencyCommissionInput.value.trim();
+ const amount=value===''?null:DealCalc.parseAmountInput(value);
+ if(amount!==null&&(!Number.isFinite(amount)||amount<0||amount>1e9)){
+  agencyCommissionInput.setAttribute('aria-invalid','true');
+  return false;
+ }
+ agencyCommissionInput.removeAttribute('aria-invalid');
+ customAgencyCommission=amount===null?null:Math.round(amount*100)/100;
+ updateAgencyIncome();
+ return true;
+}
+
+agencyCommissionInput.oninput=commitAgencyCommission;
+agencyCommissionInput.onblur=()=>{
+ if(!agencyCommissionInput.hidden)endAgencyCommissionEdit(false);
+};
+agencyCommissionInput.onkeydown=event=>{
+ if(event.key==='Enter'){
+  event.preventDefault();
+  if(commitAgencyCommission())endAgencyCommissionEdit(true);
+ }
+};
+$('agencyIncomeDialog').addEventListener('close',()=>endAgencyCommissionEdit(false));
 $('agencyIncomeCurrency').onclick=event=>{
  const button=event.currentTarget;
  button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));

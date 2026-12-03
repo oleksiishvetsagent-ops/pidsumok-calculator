@@ -183,3 +183,8 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .dark .report-panel .report-grand{border-color:var(--accent);box-shadow:0 0 18px rgb(var(--buyer-glow)/.14)}
 .dark .report-panel .dialog-actions .share-button,
 .dark .report-switch button.active{background:var(--accent);border-color:var(--accent);color:var(--card)}
+
+#agencyCommission,#agencyCommissionInput{max-width:58%;text-align:right;font:inherit;font-weight:700}
+#agencyCommission{padding:3px 5px;border:0;border-radius:4px;background:transparent;color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px}
+#agencyCommissionInput{width:135px;padding:3px 5px}
+#agencyCommissionInput[aria-invalid="true"]{outline:2px solid #d65d5d}
