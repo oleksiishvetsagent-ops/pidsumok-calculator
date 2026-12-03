@@ -175,3 +175,11 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .agency-income-value{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;white-space:nowrap}
 #agencyIncomeCurrency{min-width:26px;min-height:36px;padding:0 3px;border:0;border-radius:5px;background:transparent;color:inherit;font-size:19px;font-weight:700}
 #agencyIncomeCurrency:hover{background:var(--card)}
+
+.dark .report-panel .report-audience,
+.dark .report-panel .report-section-label,
+.dark .report-panel .dialog-actions button[id^="pdf"],
+.dark .report-panel .buyer-report-tools #openAgencyIncome{color:var(--accent)}
+.dark .report-panel .report-grand{border-color:var(--accent);box-shadow:0 0 18px rgb(var(--buyer-glow)/.14)}
+.dark .report-panel .dialog-actions .share-button,
+.dark .report-switch button.active{background:var(--accent);border-color:var(--accent);color:var(--card)}
