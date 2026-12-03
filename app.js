@@ -121,7 +121,7 @@ const reportPalette=[['forest','Лісовий','#1c4237'],['pine','Хвойни
 const patternPalette=[['dollar','Долари','$'],['home','Будиночки','⌂'],['dots','Крапки','···'],['none','Без патерну','—']];
 const surfacePalette=[['classic','Класичний'],['liquid','Рідке скло']];
 const motionPalette=[['auto','Як у системі'],['slow','Повільний'],['still','Без руху']];
-const defaultAppearance={motion:'slow',surface:'liquid',background:'pistachio',report:'forest',pattern:'none'};
+const defaultAppearance={motion:'still',surface:'liquid',background:'pistachio',report:'forest',pattern:'none'};
 const savedAppearance=readStore('deal-appearance')||{};
 let appearance={...defaultAppearance};
 for(const [key,palette]of [['motion',motionPalette],['surface',surfacePalette],['background',backgroundPalette],['report',reportPalette],['pattern',patternPalette]])if(palette.some(p=>p[0]===savedAppearance[key]))appearance[key]=savedAppearance[key];
