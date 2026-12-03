@@ -81,7 +81,7 @@ $('amount').addEventListener('beforeinput',event=>{
 $('valuation').oninput=render;
 $('fx').oninput=()=>{manual=true;editVersion++;$('rateStatus').textContent='Курс введено вручну';render()};
 const garantSource='https://garant.money/uk-UA/currency_rates/USD-UAH-kyiv';
-function validGarantRate(meta){return meta?.source==='garant-graph'&&Number.isFinite(meta.rate)&&meta.rate>0&&meta.rate<10000&&Number.isFinite(Date.parse(meta.fetchedAt))&&/^\d{4}-\d{2}-\d{2}$/.test(meta.rateDate||'')}
+function validGarantRate(meta){return meta?.source==='garant-calculator'&&Number.isFinite(meta.rate)&&meta.rate>0&&meta.rate<10000&&Number.isFinite(Date.parse(meta.fetchedAt))&&/^\d{4}-\d{2}-\d{2}$/.test(meta.rateDate||'')}
 function showRate(meta,cached=false){
  const time=new Intl.DateTimeFormat('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(meta.fetchedAt));
  $('rateStatus').textContent=(Date.now()-Date.parse(meta.fetchedAt)>2*60*60*1000?'Курс старший за 2 год · ':cached?'Збережений курс · ':'Оновлено · ')+time;
@@ -111,7 +111,7 @@ $('quickCalculate').onclick=()=>{
 function printReport(payer){
  if(!result)return;
  const fx=Number($('fx').value),buyer=payer==='buyer',active=result.lines.filter(r=>r[payer]>0);
- const rateText=manual?'Курс введено вручну':rateMeta?'Курс графіка обмінника Гарант; отримано '+new Date(rateMeta.fetchedAt).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'}):'Курс введено вручну';
+ const rateText=manual?'Курс введено вручну':rateMeta?'Курс калькулятора обмінника Гарант; отримано '+new Date(rateMeta.fetchedAt).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'}):'Курс введено вручну';
  $('printReport').innerHTML=`<div class="print-header"><span>${todayText}</span><span>Калькулятор угоди</span></div><h1>${buyer?'Покупець':'Продавець'} — деталізація</h1><p>Курс: ${fmt(fx)} грн / $ · ${rateText}<br>Оцінка: ${currency(Number($('valuation').value)||result.price)}</p><table><thead><tr><th>Стаття</th><th>Ставка / сума</th><th>Частка</th><th>Сума, $</th><th>Сума, грн</th></tr></thead><tbody><tr><td>Ціна квартири</td><td>${currency(result.price)}</td><td>100%</td><td>${fmtWhole(result.price)}</td><td>${fmtWhole(result.price*fx)}</td></tr>${active.map(r=>`<tr><td>${r.name}${r.id==='notary'?`<br><small>(${fmtWhole(notaryUah(r,payer))} грн)</small>`:''}${r.bank?'<br><small>1% банку від збору враховано</small>':''}</td><td>${r.id==='notary'?fmtWhole(notaryUah(r,payer))+' грн':(r.unit==='%'?fmt(r.value):fmtWhole(r.value))+' '+(r.unit==='UAH'?'грн':r.unit==='USD'?'$':'%')}</td><td>${r.id==='notary'?'—':r.payer==='half'?'50%':'100%'}</td><td>${fmtWhole(r[payer])}</td><td>${fmtWhole(DealCalc.paymentUah(r,payer,fx))}</td></tr>`).join('')}</tbody></table><p class="print-total">${buyer?'Загальна сума з усіма витратами':'Чистими на руки'}: ${currency(buyer?result.buyerTotal:result.sellerTotal,'USD',buyer?0:2)}</p><p>${currency((buyer?result.buyerTotal:result.sellerTotal)*fx,'UAH')}</p><small>Комісія агентства у цьому розрахунку — від фактичної ціни квартири.<br>ПДФО, пенсійний фонд та військовий збір — від більшої з двох сум: ціни квартири та оцінки. Банківська комісія становить 1% суми відповідного збору та врахована в підсумку. Суми відображено з округленням до долара та гривні; чиста сума продавця — до центів.</small>`;
  window.print();
 }
