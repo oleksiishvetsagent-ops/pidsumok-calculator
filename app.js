@@ -130,8 +130,9 @@ function updateAgencyIncome(){
  $('agencyIncomeShare').textContent=fmt(share)+'%';
  const showHryvnia=$('agencyIncomeCurrency').getAttribute('aria-pressed')==='true';
  $('agencyIncomeTotal').textContent=showHryvnia
-  ? fmtWhole(income*Number($('fx').value))+' грн'
-  : currency(income,'USD',2);
+  ? fmtWhole(income*Number($('fx').value))
+  : income.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('agencyIncomeCurrency').textContent=showHryvnia?'₴':'$';
 }
 
 $('openAgencyIncome').onclick=()=>{

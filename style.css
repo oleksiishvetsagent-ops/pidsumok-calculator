@@ -172,6 +172,6 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .agency-income-total strong{font-size:19px}
 @media print{#agencyIncomeDialog{display:none!important}}
 
-.agency-income-value{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#agencyIncomeCurrency{min-height:32px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:12px}
-#agencyIncomeCurrency[aria-pressed="true"]{background:var(--report-bg);border-color:var(--report-bg);color:var(--report-soft)}
+.agency-income-value{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;white-space:nowrap}
+#agencyIncomeCurrency{min-width:26px;min-height:36px;padding:0 3px;border:0;border-radius:5px;background:transparent;color:inherit;font-size:19px;font-weight:700}
+#agencyIncomeCurrency:hover{background:var(--card)}
