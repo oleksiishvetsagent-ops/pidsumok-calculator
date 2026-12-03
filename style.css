@@ -149,3 +149,25 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 /* Selected header layout: calculator icon left, title on two lines right. */
 .utility-bar .brand{gap:11px}
 .logo-title{font-size:17px;font-weight:600;letter-spacing:-.25px;line-height:21px;text-align:left;white-space:nowrap}
+
+.buyer-report-tools{display:grid;grid-template-columns:minmax(0,1fr) 41px;gap:8px;align-items:stretch}
+.report-panel .buyer-report-tools #openAgencyIncome{width:41px;height:41px;padding:0;font-size:16px;background:var(--paper-tint);color:var(--report-bg);border:1px solid var(--paper-line)}
+#agencyIncomeDialog{width:min(420px,calc(100vw - 30px));max-height:calc(100dvh - 30px);padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+#agencyIncomeDialog::backdrop{background:rgb(0 0 0 / .72)}
+.agency-income-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.agency-income-heading .icon-button{width:32px;height:32px}
+.agency-income-options{min-width:0;margin:0 0 16px;padding:0;border:0}
+.agency-income-options legend{margin-bottom:7px;color:var(--muted);font-size:12px}
+.deposit-options,.partner-options{display:grid;gap:5px;padding:4px;border-radius:9px;background:var(--tint)}
+.deposit-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+.partner-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.agency-income-options label{position:relative;display:grid;place-items:center;padding:8px 3px;border:1px solid transparent;border-radius:6px;text-align:center;cursor:pointer;font-size:12px}
+.agency-income-options input{position:absolute;opacity:0;width:1px;height:1px}
+.agency-income-options label:has(:checked){background:var(--card);border-color:var(--line);font-weight:700}
+.agency-income-options label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.agency-income-breakdown{display:grid;gap:9px}
+.agency-income-breakdown>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.agency-income-breakdown strong{text-align:right}
+.agency-income-breakdown .agency-income-total{margin-top:4px;padding:10px;border-radius:8px;background:var(--tint);font-weight:700}
+.agency-income-total strong{font-size:19px}
+@media print{#agencyIncomeDialog{display:none!important}}

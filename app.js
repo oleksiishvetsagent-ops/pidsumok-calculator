@@ -18,6 +18,8 @@ function invalid(msg){
  result=null;$('error').hidden=!msg;$('error').textContent=msg;$('amountUah').textContent='—';$('budgetNote').hidden=true;
  for(const r of rows)$('fee-'+r.id).textContent='—';
  $('pdfBuyer').disabled=$('pdfSeller').disabled=true;
+ $('openAgencyIncome').disabled=true;
+ updateAgencyIncome();
  for(const [id,label]of [['buyerCard','ПОКУПЦЯ'],['sellerCard','ПРОДАВЦЯ']])$(id).innerHTML=`<div class="report-audience">РОЗРАХУНОК ДЛЯ ${label}</div><p>Вкажи коректні параметри угоди, щоб побачити звіт.</p>`;
 }
 function render(){
@@ -31,6 +33,8 @@ function render(){
  $('budgetNote').hidden=mode!=='budget';$('budgetNote').textContent='Ціну квартири підібрано в межах бюджету. Залишок після округлення: '+currency(amount-result.buyerTotal)+'.';
  for(const r of result.lines){$('fee-'+r.id).textContent=r.payer==='none'?'—':fmtWhole(r.total)+'\u00a0$';$('fee-'+r.id).title=r.bank?`Збір ${currency(r.tax)} + банк ${currency(r.bank)}`:currency(r.total)}
  renderDetailCard('buyer');renderDetailCard('seller');
+ $('openAgencyIncome').disabled=false;
+ updateAgencyIncome();
 }
 function notaryUah(r,payer='buyer'){return DealCalc.paymentUah(r,payer,Number($('fx').value))}
 function selectReport(payer){
@@ -112,6 +116,28 @@ function printReport(payer){
  window.print();
 }
 $('pdfBuyer').onclick=()=>printReport('buyer');$('pdfSeller').onclick=()=>printReport('seller');
+function updateAgencyIncome(){
+ const dialog=$('agencyIncomeDialog');
+ if(!dialog.open)return;
+ const agency=result?.lines.find(line=>line.id==='agency');
+ const commission=agency && agency.payer!=='none' ? agency.total : 0;
+ const withBroker=dialog.querySelector('input[name="agencyPartner"]:checked').value==='broker';
+ const share=Number(dialog.querySelector('input[name="deposit"]:checked').value);
+ const base=commission/(withBroker?2:1);
+ const income=base*share/100;
+ $('agencyCommission').textContent=currency(commission,'USD',2);
+ $('agencyIncomeBase').textContent=currency(base,'USD',2)+(withBroker?' (50%)':'');
+ $('agencyIncomeShare').textContent=fmt(share)+'%';
+ $('agencyIncomeTotal').textContent=currency(income,'USD',2);
+}
+
+$('openAgencyIncome').onclick=()=>{
+ if(!result)return;
+ $('agencyIncomeDialog').showModal();
+ updateAgencyIncome();
+};
+$('agencyIncomeDialog').addEventListener('change',updateAgencyIncome);
+
 render();updateRate();setInterval(()=>{if(!manual&&!document.hidden)updateRate()},15*60*1000);
 
 const backgroundPalette=[
