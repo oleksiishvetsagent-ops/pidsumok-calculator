@@ -95,6 +95,6 @@ for(const payer of ['buyer','seller']){
  assert(agency.includes('2 750 $'));assert(agency.includes('123 475 грн'));
  assert(notary.includes('111 $'));assert(notary.includes('5 000 грн'));
  for(const row of rows)assert.equal([...row.matchAll(/<t[hd][ >]/g)].length,3);
- if(payer==='buyer'){assert(table.includes('+ комісія банку'));assert(!table.includes('вже враховано'));assert(table.includes('49 884 грн'))}
+ if(payer==='buyer'){assert(table.includes('і комісія банку'));assert(!table.includes('вже враховано'));assert(table.includes('49 884 грн'))}
 }
 console.log('Passed three-column client detail, exact payer allocations and simple bank note.');
