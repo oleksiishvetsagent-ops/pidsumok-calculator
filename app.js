@@ -128,7 +128,10 @@ function updateAgencyIncome(){
  $('agencyCommission').textContent=currency(commission,'USD',2);
  $('agencyIncomeBase').textContent=currency(base,'USD',2)+(withBroker?' (50%)':'');
  $('agencyIncomeShare').textContent=fmt(share)+'%';
- $('agencyIncomeTotal').textContent=currency(income,'USD',2);
+ const showHryvnia=$('agencyIncomeCurrency').getAttribute('aria-pressed')==='true';
+ $('agencyIncomeTotal').textContent=showHryvnia
+  ? fmtWhole(income*Number($('fx').value))+' грн'
+  : currency(income,'USD',2);
 }
 
 $('openAgencyIncome').onclick=()=>{
@@ -137,6 +140,11 @@ $('openAgencyIncome').onclick=()=>{
  updateAgencyIncome();
 };
 $('agencyIncomeDialog').addEventListener('change',updateAgencyIncome);
+$('agencyIncomeCurrency').onclick=event=>{
+ const button=event.currentTarget;
+ button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+ updateAgencyIncome();
+};
 
 render();updateRate();setInterval(()=>{if(!manual&&!document.hidden)updateRate()},15*60*1000);
 
