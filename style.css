@@ -140,3 +140,8 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .report-table tr+tr>*{border-top:1px solid var(--paper-line)}.report-table tr>*+*{border-left:1px solid var(--paper-line)}
 .report-table .no-payments{font-size:12px;line-height:16px;color:var(--paper-muted)}
 @media(max-width:360px){.report-table th,.report-table td{padding:8px 5px}.report-table .payment-dollar{font-size:13.2px}}
+
+/* Calculator concept 02: an icon-only brand, adapting to the selected theme. */
+.utility-bar .brand .brand-icon{display:block;width:46px;height:46px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit}
+.brand-icon svg{display:block;width:100%;height:100%;overflow:visible}
+@media(max-width:640px){.utility-bar .brand .brand-icon{width:42px;height:42px}}
