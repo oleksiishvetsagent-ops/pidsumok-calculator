@@ -95,7 +95,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;gap:16px}.brand{grid-colu
 body.liquid-surface:not(.dark){background-color:#f5f7f6}
 body.liquid-surface::before{background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.88) 48%,rgba(255,255,255,.94)),url("assets/liquid-glass-v2.jpg")}
 body.liquid-surface.dark::before{
- background-image:linear-gradient(to right,transparent 60%,rgb(0 0 0 / .20) 80%,rgb(0 0 0 / .48)),
+ background-image:linear-gradient(to right,rgb(0 0 0 / .24),rgb(0 0 0 / .10) 20%,transparent 40% 60%,rgb(0 0 0 / .20) 80%,rgb(0 0 0 / .48)),
   linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.79) 48%,rgba(0,0,0,.86)),
   url("assets/liquid-glass-v2.jpg")
 }
