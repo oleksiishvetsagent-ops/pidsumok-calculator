@@ -276,7 +276,7 @@ function applyAppearance(){
   '--paper-tint':tokens['--tint']
  }:{'--paper-bg':mixColor(tone,white,.985),'--paper-ink':mixColor(tone,black,.24),'--paper-muted':mixColor(tone,white,.24),'--paper-line':mixColor(tone,white,.82),'--paper-tint':mixColor(tone,white,.96)});
  const chevron=color=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
- tokens['--select-chevron']=chevron(tokens['--ink']);tokens['--payer-chevron']=chevron('#f8faf3');
+ tokens['--select-chevron']=chevron(tokens['--ink']);tokens['--payer-chevron']=chevron(dark?tokens['--card']:'#f8faf3');
  const glow=mixColor(tone,white,.45).slice(1).match(/../g).map(n=>parseInt(n,16));
  tokens['--buyer-glow']=glow.join(' ');
  for(const [key,value]of Object.entries(tokens))document.body.style.setProperty(key,value);
