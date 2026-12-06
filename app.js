@@ -81,10 +81,15 @@ $('amount').addEventListener('beforeinput',event=>{
 $('valuation').oninput=render;
 $('fx').oninput=()=>{manual=true;editVersion++;$('rateStatus').textContent='Курс введено вручну';render()};
 function validAvaRate(meta){return meta?.source==='ava-telegram'&&Number.isFinite(meta.rate)&&meta.rate>0&&meta.rate<10000&&Number.isFinite(Date.parse(meta.publishedAt))&&/^https:\/\/t\.me\/AVA_WEB3\/\d+$/.test(meta.sourceUrl)}
+const kyivDayFormat=new Intl.DateTimeFormat('uk-UA',{dateStyle:'short',timeZone:'Europe/Kyiv'});
+const kyivTimeFormat=new Intl.DateTimeFormat('uk-UA',{
+ day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'
+});
 function showRate(meta){
  $('rateSource').href=meta.sourceUrl;
- const time=new Intl.DateTimeFormat('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(meta.publishedAt));
- $('rateStatus').textContent=(Date.now()-Date.parse(meta.publishedAt)>2*60*60*1000?'Курс старший за 2 год · ':'Опубліковано · ')+time;
+ const published=new Date(meta.publishedAt);
+ const isToday=kyivDayFormat.format(published)===kyivDayFormat.format(new Date());
+ $('rateStatus').textContent=isToday?'Курс сьогоднішній':'Курс від '+kyivTimeFormat.format(published);
 }
 async function updateRate(){
  if(fetching)return;fetching=true;const version=editVersion;$('refresh').disabled=true;$('rateStatus').textContent='Отримуємо курс…';
@@ -103,12 +108,15 @@ async function updateRate(){
 }
 $('refresh').onclick=updateRate;
 const cached=readStore('deal-ava-rate');if(validAvaRate(cached)){rateMeta=cached;$('fx').value=cached.rate;showRate(cached)}
-$('quickCalculate').onclick=()=>{
+function openMobileReport(payer){
  render();if(!result){$('error').hidden=false;$('error').textContent=$('amount').value===''?'Введи ціну квартири, щоб порахувати.':$('error').textContent;$('amount').focus();return}
- selectReport('buyer');
+ selectReport(payer);
+ mobileReportDialog.setAttribute('aria-label',payer==='buyer'?'Розрахунок для покупця':'Розрахунок для продавця');
  mobileReportDialog.showModal();
  render();
-};
+}
+$('quickCalculate').onclick=()=>openMobileReport('buyer');
+$('quickCalculateSeller').onclick=()=>openMobileReport('seller');
 function printReport(payer){
  if(!result)return;
  const fx=Number($('fx').value),buyer=payer==='buyer',active=result.lines.filter(r=>r[payer]>0);
