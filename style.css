@@ -287,7 +287,7 @@ body.dark .report-switch{
 @media print{#mobileReportDialog{display:none!important}}
 
 /* Keep the buyer report and its JPG on the same desktop layout. */
-:root{--buyer-panel-width:432px;--buyer-dialog-gutter:16px}
+:root{--buyer-panel-width:432px;--buyer-dialog-gutter:6px}
 .buyer-report .buyer-card{padding:18px 20px 4px}
 .buyer-report .report-grand{padding:12px 13px}
 .buyer-report .report-amounts strong{font-size:35.64px}
@@ -308,6 +308,7 @@ body.dark .report-switch{
  }
  #mobileReportDialog .buyer-report .report-meta{padding-right:0}
  #mobileReportDialog .buyer-report .report-audience{padding-right:40px}
+ #mobileReportDialog .buyer-report .report-grand>span{font-size:15.84px;line-height:18px}
 }
 @supports(zoom:calc(100vw / 1px)){
  @media(max-width:860px){
