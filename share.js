@@ -37,6 +37,7 @@
  function prepare(payer){
   if(files.get(payer)?.revision===revision)return Promise.resolve(files.get(payer).file);
   if(!hasReport(payer))return Promise.resolve();
+  if(document.getElementById(ids[payer].card).closest('dialog:not([open])'))return Promise.resolve();
   if(jobs.get(payer)?.revision===revision)return jobs.get(payer).promise;
   const currentRevision=revision;
   const promise=capture(payer,currentRevision).catch(error=>{

@@ -105,8 +105,9 @@ $('refresh').onclick=updateRate;
 const cached=readStore('deal-ava-rate');if(validAvaRate(cached)){rateMeta=cached;$('fx').value=cached.rate;showRate(cached)}
 $('quickCalculate').onclick=()=>{
  render();if(!result){$('error').hidden=false;$('error').textContent=$('amount').value===''?'Введи ціну квартири, щоб порахувати.':$('error').textContent;$('amount').focus();return}
- $('amount').blur();$('valuation').blur();$('fx').blur();selectReport('buyer');
- requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),behavior:motionPreference.matches?'auto':'smooth'})));
+ selectReport('buyer');
+ mobileReportDialog.showModal();
+ render();
 };
 function printReport(payer){
  if(!result)return;
@@ -141,8 +142,12 @@ function updateAgencyIncome(){
 }
 
 const agencyIncomeTriggers=document.querySelectorAll('.agency-income-trigger');
-function openAgencyIncome(){
+function openAgencyIncome(event){
  if(!result)return;
+ if(mobileReportDialog.open){
+  reportReturnButton=event.currentTarget;
+  mobileReportDialog.close();
+ }
  $('agencyIncomeDialog').showModal();
  updateAgencyIncome();
 }
@@ -292,19 +297,44 @@ $('appearanceDialog').addEventListener('click',e=>{const button=e.target.closest
 $('resetAppearance').onclick=()=>{appearance={...defaultAppearance};document.body.classList.remove('dark');saveStore('deal-theme','light');saveStore('deal-appearance',appearance);applyAppearance()};
 applyAppearance();
 
-// Keep optional fee editing out of the initial desktop view.
-const expenseDesktop=window.matchMedia('(min-width: 861px)');
+const mobileReportDialog=$('mobileReportDialog');
+const mobileLayout=window.matchMedia('(max-width: 860px)');
+const reportsColumn=$('reportsColumn');
+const workspace=reportsColumn.parentElement;
+let reportReturnButton=null;
+
+function syncReportLayout(){
+ if(mobileLayout.matches){
+  mobileReportDialog.append(reportsColumn);
+ }else{
+  if(mobileReportDialog.open)mobileReportDialog.close();
+  workspace.append(reportsColumn);
+ }
+}
+
+$('agencyIncomeDialog').addEventListener('close',()=>{
+ const button=reportReturnButton;
+ reportReturnButton=null;
+ if(!button||!mobileLayout.matches)return;
+ mobileReportDialog.showModal();
+ button.focus({preventScroll:true});
+ render();
+});
+mobileLayout.addEventListener('change',syncReportLayout);
+syncReportLayout();
+
+// Start with the fee editor collapsed on both layouts.
 let expensesExpanded=false;
 function syncExpensePanel(){
- const desktop=expenseDesktop.matches,open=!desktop||expensesExpanded;
+ const desktop=!mobileLayout.matches,open=expensesExpanded;
  $('expenseDetails').hidden=!open;
  $('expensesCard').classList.toggle('is-expanded',open);
  $('expensesCard').closest('.workspace').classList.toggle('fees-collapsed',desktop&&!expensesExpanded);
- $('toggleExpenses').hidden=!desktop;
+ $('toggleExpenses').hidden=false;
  $('toggleExpenses').setAttribute('aria-expanded',String(open));
  $('toggleExpenses').textContent=expensesExpanded?'Згорнути витрати':'Уточнити витрати';
  updateParallax();
 }
 $('toggleExpenses').onclick=()=>{expensesExpanded=!expensesExpanded;syncExpensePanel()};
-expenseDesktop.addEventListener('change',syncExpensePanel);
+mobileLayout.addEventListener('change',syncExpensePanel);
 syncExpensePanel();

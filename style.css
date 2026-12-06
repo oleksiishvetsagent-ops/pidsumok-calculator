@@ -250,3 +250,26 @@ body.dark #buyerPanel,
 body.dark .report-switch{
  box-shadow:0 0 8px 1px color-mix(in srgb,var(--accent) 27%,transparent),0 16px 40px #0004
 }
+
+/* On phones the existing reports move into a single scrollable dialog. */
+@media(max-width:860px){
+ .workspace>.reports-column{display:none}
+ #mobileReportDialog{
+  width:min(436px,calc(100% - 18px));
+  max-height:calc(100dvh - 18px);
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--card);
+  color:var(--ink);
+  overflow:auto;
+  overscroll-behavior:contain
+ }
+ #mobileReportDialog::backdrop{background:rgb(0 0 0 / .72)}
+ #mobileReportDialog .reports-column{max-width:none}
+ #mobileReportDialog .report-panel{max-height:none}
+ .mobile-report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 4px}
+ .mobile-report-heading .icon-button{width:34px;height:34px}
+ html:has(#mobileReportDialog[open]),html:has(#agencyIncomeDialog[open]){overflow:hidden}
+}
+@media print{#mobileReportDialog{display:none!important}}
