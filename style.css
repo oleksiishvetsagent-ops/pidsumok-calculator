@@ -150,8 +150,8 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .utility-bar .brand{gap:11px}
 .logo-title{font-size:19.55px;font-weight:600;letter-spacing:-.25px;line-height:21px;text-align:left;white-space:nowrap}
 
-.buyer-report-tools{display:grid;grid-template-columns:minmax(0,1fr) 41px;gap:8px;align-items:stretch}
-.report-panel .buyer-report-tools #openAgencyIncome{width:41px;height:41px;padding:0;font-size:18.4px;background:var(--paper-tint);color:var(--report-bg);border:1px solid var(--paper-line)}
+.report-tools{display:grid;grid-template-columns:minmax(0,1fr) 41px;gap:8px;align-items:stretch}
+.report-panel .report-tools .agency-income-trigger{width:41px;height:41px;padding:0;font-size:18.4px;background:var(--paper-tint);color:var(--report-bg);border:1px solid var(--paper-line)}
 #agencyIncomeDialog{width:min(420px,calc(100vw - 30px));max-height:calc(100dvh - 30px);padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 #agencyIncomeDialog::backdrop{background:rgb(0 0 0 / .72)}
 .agency-income-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
@@ -179,7 +179,7 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 .dark .report-panel .report-audience,
 .dark .report-panel .report-section-label,
 .dark .report-panel .dialog-actions button[id^="pdf"],
-.dark .report-panel .buyer-report-tools #openAgencyIncome{color:var(--accent)}
+.dark .report-panel .report-tools .agency-income-trigger{color:var(--accent)}
 .dark .report-panel .report-grand{border-color:var(--accent);box-shadow:0 0 18px rgb(var(--buyer-glow)/.14)}
 .dark .report-panel .dialog-actions .share-button,
 .dark .report-switch button.active{background:var(--accent);border-color:var(--accent);color:var(--card)}
@@ -194,9 +194,6 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 @media(max-width:460px){
  .parameters .segmented button{white-space:normal}
  .report-panel .dialog-actions button{min-width:0}
-}
-@media(min-width:1051px){
- .parameters .form-grid label{min-height:30px}
 }
 
 /* Use the former USD size for UAH, then scale USD by the same factor. */

@@ -18,7 +18,7 @@ function invalid(msg){
  result=null;$('error').hidden=!msg;$('error').textContent=msg;$('amountUah').textContent='—';$('budgetNote').hidden=true;
  for(const r of rows)$('fee-'+r.id).textContent='—';
  $('pdfBuyer').disabled=$('pdfSeller').disabled=true;
- $('openAgencyIncome').disabled=true;
+ for(const button of agencyIncomeTriggers)button.disabled=true;
  updateAgencyIncome();
  for(const [id,label]of [['buyerCard','ПОКУПЦЯ'],['sellerCard','ПРОДАВЦЯ']])$(id).innerHTML=`<div class="report-audience">РОЗРАХУНОК ДЛЯ ${label}</div><p>Вкажи коректні параметри угоди, щоб побачити звіт.</p>`;
 }
@@ -33,7 +33,7 @@ function render(){
  $('budgetNote').hidden=mode!=='budget';$('budgetNote').textContent='Ціну квартири підібрано в межах бюджету. Залишок після округлення: '+currency(amount-result.buyerTotal)+'.';
  for(const r of result.lines){$('fee-'+r.id).textContent=r.payer==='none'?'—':fmtWhole(r.total)+'\u00a0$';$('fee-'+r.id).title=r.bank?`Збір ${currency(r.tax)} + банк ${currency(r.bank)}`:currency(r.total)}
  renderDetailCard('buyer');renderDetailCard('seller');
- $('openAgencyIncome').disabled=false;
+ for(const button of agencyIncomeTriggers)button.disabled=false;
  updateAgencyIncome();
 }
 function notaryUah(r,payer='buyer'){return DealCalc.paymentUah(r,payer,Number($('fx').value))}
@@ -140,11 +140,13 @@ function updateAgencyIncome(){
  $('agencyIncomeCurrency').textContent=showHryvnia?'₴':'$';
 }
 
-$('openAgencyIncome').onclick=()=>{
+const agencyIncomeTriggers=document.querySelectorAll('.agency-income-trigger');
+function openAgencyIncome(){
  if(!result)return;
  $('agencyIncomeDialog').showModal();
  updateAgencyIncome();
-};
+}
+for(const button of agencyIncomeTriggers)button.addEventListener('click',openAgencyIncome);
 $('agencyIncomeDialog').addEventListener('change',updateAgencyIncome);
 
 const agencyCommissionButton=$('agencyCommission');
