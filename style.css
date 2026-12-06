@@ -198,7 +198,11 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 
 /* Use the former USD size for UAH, then scale USD by the same factor. */
 .report-table .payment-hryvnia{font-size:14.3px;line-height:1.25}
-.report-table .payment-dollar{font-size:18.59px;line-height:1.25}
+.report-panel{--report-dollar-size:18.59px}
+.report-price,.report-fees{font-size:15.18px;line-height:1.25}
+.report-price strong,.report-fees strong,.report-table .payment-dollar{
+ font-size:var(--report-dollar-size);line-height:1.25
+}
 .report-grand .report-amounts strong{font-size:35.64px;line-height:1.14}
 .report-grand .report-amounts small{font-size:14.52px;line-height:1.25}
 @media(max-width:460px){
@@ -207,5 +211,5 @@ body.liquid-surface.dark::before{background-image:linear-gradient(180deg,rgba(0,
 }
 @media(max-width:360px){
  .report-table .payment-hryvnia{font-size:13.2px}
- .report-table .payment-dollar{font-size:15.84px}
+ .report-panel{--report-dollar-size:15.84px}
 }
