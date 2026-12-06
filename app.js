@@ -80,29 +80,29 @@ $('amount').addEventListener('beforeinput',event=>{
 });
 $('valuation').oninput=render;
 $('fx').oninput=()=>{manual=true;editVersion++;$('rateStatus').textContent='Курс введено вручну';render()};
-const garantSource='https://garant.money/uk-UA/currency_rates/USD-UAH-kyiv';
-function validGarantRate(meta){return meta?.source==='garant-calculator'&&Number.isFinite(meta.rate)&&meta.rate>0&&meta.rate<10000&&Number.isFinite(Date.parse(meta.fetchedAt))&&/^\d{4}-\d{2}-\d{2}$/.test(meta.rateDate||'')}
-function showRate(meta,cached=false){
- const time=new Intl.DateTimeFormat('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(meta.fetchedAt));
- $('rateStatus').textContent=(Date.now()-Date.parse(meta.fetchedAt)>2*60*60*1000?'Курс старший за 2 год · ':cached?'Збережений курс · ':'Оновлено · ')+time;
+function validAvaRate(meta){return meta?.source==='ava-telegram'&&Number.isFinite(meta.rate)&&meta.rate>0&&meta.rate<10000&&Number.isFinite(Date.parse(meta.publishedAt))&&/^https:\/\/t\.me\/AVA_WEB3\/\d+$/.test(meta.sourceUrl)}
+function showRate(meta){
+ $('rateSource').href=meta.sourceUrl;
+ const time=new Intl.DateTimeFormat('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(meta.publishedAt));
+ $('rateStatus').textContent=(Date.now()-Date.parse(meta.publishedAt)>2*60*60*1000?'Курс старший за 2 год · ':'Опубліковано · ')+time;
 }
 async function updateRate(){
  if(fetching)return;fetching=true;const version=editVersion;$('refresh').disabled=true;$('rateStatus').textContent='Отримуємо курс…';
  try{
   const response=await fetch('rate.json',{signal:AbortSignal.timeout(12000),cache:'no-store'});if(!response.ok)throw Error('HTTP');
-  const meta=await response.json();if(!validGarantRate(meta))throw Error('Invalid Garant rate');
-  saveStore('deal-garant-rate',meta);
+  const meta=await response.json();if(!validAvaRate(meta))throw Error('Invalid AVA rate');
+  saveStore('deal-ava-rate',meta);
   if(version===editVersion){rateMeta=meta;manual=false;$('fx').value=meta.rate.toFixed(2);showRate(meta)}
  }catch{
   if(version===editVersion){
    if(manual)$('rateStatus').textContent='Оновлення недоступне · залишено ручний курс';
-   else if(rateMeta){showRate(rateMeta,true);$('rateStatus').textContent+=' · оновлення не вдалося'}
-   else $('rateStatus').textContent='Курс Гаранта недоступний · введи вручну';
+   else if(rateMeta){showRate(rateMeta);$('rateStatus').textContent+=' · оновлення не вдалося'}
+   else $('rateStatus').textContent='Курс AVA недоступний · введи вручну';
   }
  }finally{fetching=false;$('refresh').disabled=false;render()}
 }
 $('refresh').onclick=updateRate;
-const cached=readStore('deal-garant-rate');if(validGarantRate(cached)){rateMeta=cached;$('fx').value=cached.rate;showRate(cached,true)}
+const cached=readStore('deal-ava-rate');if(validAvaRate(cached)){rateMeta=cached;$('fx').value=cached.rate;showRate(cached)}
 $('quickCalculate').onclick=()=>{
  render();if(!result){$('error').hidden=false;$('error').textContent=$('amount').value===''?'Введи ціну квартири, щоб порахувати.':$('error').textContent;$('amount').focus();return}
  $('amount').blur();$('valuation').blur();$('fx').blur();selectReport('buyer');
@@ -111,7 +111,7 @@ $('quickCalculate').onclick=()=>{
 function printReport(payer){
  if(!result)return;
  const fx=Number($('fx').value),buyer=payer==='buyer',active=result.lines.filter(r=>r[payer]>0);
- const rateText=manual?'Курс введено вручну':rateMeta?'Курс калькулятора обмінника Гарант; отримано '+new Date(rateMeta.fetchedAt).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'}):'Курс введено вручну';
+ const rateText=manual?'Курс введено вручну':rateMeta?'Курс купівлі USD AVA Exchange, опубліковано '+new Date(rateMeta.publishedAt).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'}):'Курс введено вручну';
  $('printReport').innerHTML=`<div class="print-header"><span>${todayText}</span><span>Калькулятор угоди</span></div><h1>${buyer?'Покупець':'Продавець'} — деталізація</h1><p>Курс: ${fmt(fx)} грн / $ · ${rateText}<br>Оцінка: ${currency(Number($('valuation').value)||result.price)}</p><table><thead><tr><th>Стаття</th><th>Ставка / сума</th><th>Частка</th><th>Сума, $</th><th>Сума, грн</th></tr></thead><tbody><tr><td>Ціна квартири</td><td>${currency(result.price)}</td><td>100%</td><td>${fmtWhole(result.price)}</td><td>${fmtWhole(result.price*fx)}</td></tr>${active.map(r=>`<tr><td>${r.name}${r.id==='notary'?`<br><small>(${fmtWhole(notaryUah(r,payer))} грн)</small>`:''}${r.bank?'<br><small>1% банку від збору враховано</small>':''}</td><td>${r.id==='notary'?fmtWhole(notaryUah(r,payer))+' грн':(r.unit==='%'?fmt(r.value):fmtWhole(r.value))+' '+(r.unit==='UAH'?'грн':r.unit==='USD'?'$':'%')}</td><td>${r.id==='notary'?'—':r.payer==='half'?'50%':'100%'}</td><td>${fmtWhole(r[payer])}</td><td>${fmtWhole(DealCalc.paymentUah(r,payer,fx))}</td></tr>`).join('')}</tbody></table><p class="print-total">${buyer?'Загальна сума з усіма витратами':'Чистими на руки'}: ${currency(buyer?result.buyerTotal:result.sellerTotal,'USD',buyer?0:2)}</p><p>${currency((buyer?result.buyerTotal:result.sellerTotal)*fx,'UAH')}</p><small>Комісія агентства у цьому розрахунку — від фактичної ціни квартири.<br>ПДФО, пенсійний фонд та військовий збір — від більшої з двох сум: ціни квартири та оцінки. Банківська комісія становить 1% суми відповідного збору та врахована в підсумку. Суми відображено з округленням до долара та гривні; чиста сума продавця — до центів.</small>`;
  window.print();
 }

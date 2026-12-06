@@ -1,7 +1,6 @@
 {
-  "source": "garant-calculator",
-  "sourceUrl": "https://garant.money/uk-UA/currency_rates/USD-UAH-kyiv",
-  "rate": 44.77,
-  "rateDate": "2026-12-03",
-  "fetchedAt": "2026-12-03T21:00:36.997Z"
+  "source": "ava-telegram",
+  "sourceUrl": "https://t.me/AVA_WEB3/2818",
+  "rate": 45.05,
+  "publishedAt": "2026-12-04T07:45:22.000Z"
 }
