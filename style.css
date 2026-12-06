@@ -266,7 +266,7 @@ body.dark .report-switch{
   overflow:auto;
   overscroll-behavior:contain
  }
- #mobileReportDialog::backdrop{background:rgb(0 0 0 / .72)}
+ #mobileReportDialog::backdrop{background:#000}
  #mobileReportDialog .reports-column{max-width:none}
  #mobileReportDialog .report-switch{display:none}
  #mobileReportDialog .report-panel{max-height:none}
