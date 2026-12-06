@@ -16,9 +16,15 @@
   const source=document.getElementById(ids[payer].card);
   if(!source.querySelector('.report-grand')||currentRevision!==revision)return;
   if(typeof window.html2canvas!=='function')throw Error('Image renderer unavailable');
-  const width=Math.round(source.getBoundingClientRect().width||document.querySelector('.reports-column').getBoundingClientRect().width-2);
+  const isBuyer=payer==='buyer';
   const shell=document.createElement('section');shell.className='report-panel share-export';shell.setAttribute('aria-hidden','true');
-  Object.assign(shell.style,{position:'fixed',left:'-10000px',top:'0',width:width+'px',pointerEvents:'none',zIndex:'-1'});
+  Object.assign(shell.style,{position:'fixed',left:'-10000px',top:'0',pointerEvents:'none',zIndex:'-1'});
+  if(isBuyer){
+   shell.classList.add('buyer-report');
+  }else{
+   const width=Math.round(source.getBoundingClientRect().width||document.querySelector('.reports-column').getBoundingClientRect().width-2);
+   shell.style.width=width+'px';
+  }
   const clone=source.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   // Preserve the current article padding and all text, including scrolled-out rows.
   const computed=getComputedStyle(source);clone.style.padding=computed.padding;
@@ -26,7 +32,7 @@
   clone.style.paddingBottom=(parseFloat(computed.paddingBottom)||0)+24+'px';
   shell.append(clone);document.body.append(shell);
   try{
-   const canvas=await window.html2canvas(shell,{scale:Math.min(3,Math.max(2,window.devicePixelRatio||1)),backgroundColor:getComputedStyle(shell).backgroundColor,logging:false,useCORS:true,scrollX:0,scrollY:0});
+   const canvas=await window.html2canvas(shell,{scale:isBuyer?2:Math.min(3,Math.max(2,window.devicePixelRatio||1)),backgroundColor:getComputedStyle(shell).backgroundColor,logging:false,useCORS:true,scrollX:0,scrollY:0});
    const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Empty JPG')),'image/jpeg',.94));
    if(currentRevision!==revision)return;
    const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

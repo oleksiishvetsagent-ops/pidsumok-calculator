@@ -285,3 +285,35 @@ body.dark .report-switch{
  html:has(#mobileReportDialog[open]),html:has(#agencyIncomeDialog[open]){overflow:hidden}
 }
 @media print{#mobileReportDialog{display:none!important}}
+
+/* Keep the buyer report and its JPG on the same desktop layout. */
+:root{--buyer-panel-width:432px;--buyer-dialog-gutter:16px}
+.buyer-report .buyer-card{padding:18px 20px 4px}
+.buyer-report .report-grand{padding:12px 13px}
+.buyer-report .report-amounts strong{font-size:35.64px}
+.buyer-report .report-amounts small{font-size:14.52px}
+.buyer-report .report-fees{gap:8px}
+.buyer-report .report-table th,.buyer-report .report-table td{padding:8px 7px}
+.buyer-report .report-table th{font-size:15.18px;line-height:16.5px}
+.buyer-report .report-table .payment-dollar{font-size:18.59px;line-height:1.25}
+.buyer-report .report-table .payment-hryvnia{font-size:14.3px;line-height:1.25}
+.buyer-report .report-table th small{font-size:12.65px;line-height:13.5px}
+.buyer-report .report-table .no-payments{font-size:13.8px}
+.share-export.buyer-report{width:calc(var(--buyer-panel-width) - 2px)}
+
+@media(max-width:860px){
+ #mobileReportDialog:has(.buyer-report:not([hidden])){
+  width:min(var(--buyer-panel-width),calc(100% - var(--buyer-dialog-gutter)));
+  -webkit-text-size-adjust:100%;
+ }
+ #mobileReportDialog .buyer-report .report-meta{padding-right:0}
+ #mobileReportDialog .buyer-report .report-audience{padding-right:40px}
+}
+@supports(zoom:calc(100vw / 1px)){
+ @media(max-width:860px){
+  #mobileReportDialog .reports-column:has(.buyer-report:not([hidden])){
+   width:var(--buyer-panel-width);
+   zoom:min(1,calc((100vw - var(--buyer-dialog-gutter)) / var(--buyer-panel-width)));
+  }
+ }
+}
